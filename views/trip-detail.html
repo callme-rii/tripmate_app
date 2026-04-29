@@ -1,0 +1,164 @@
+<!-- Trip Detail View -->
+<div class="min-h-screen bg-surface pb-24">
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex items-center gap-4">
+      <button onclick="router.navigate('home')" class="p-2 hover:bg-surface-container rounded-full">
+        <span class="material-symbols-outlined">arrow_back</span>
+      </button>
+      <div>
+        <h1 id="trip-title" class="text-2xl font-bold text-on-surface">Trip</h1>
+        <p id="trip-destination" class="text-sm text-on-surface-variant"></p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 py-6">
+    <!-- Trip Overview -->
+    <div class="bg-white rounded-2xl p-6 shadow-sm mb-8">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div>
+          <p class="text-on-surface-variant text-sm">Duration</p>
+          <p id="trip-duration" class="text-2xl font-bold text-primary">0 days</p>
+        </div>
+        <div>
+          <p class="text-on-surface-variant text-sm">Activities</p>
+          <p id="trip-activities" class="text-2xl font-bold text-secondary">0</p>
+        </div>
+        <div>
+          <p class="text-on-surface-variant text-sm">Budget</p>
+          <p id="trip-budget" class="text-2xl font-bold text-tertiary">$0</p>
+        </div>
+        <div>
+          <p class="text-on-surface-variant text-sm">Status</p>
+          <p id="trip-status" class="text-sm font-bold text-on-surface">Planning</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dates -->
+    <div class="bg-white rounded-2xl p-6 shadow-sm mb-8">
+      <h2 class="text-lg font-bold text-on-surface mb-4">Timeline</h2>
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-on-surface-variant">Start Date</span>
+          <span id="trip-start-date-display" class="font-semibold text-on-surface"></span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-on-surface-variant">End Date</span>
+          <span id="trip-end-date-display" class="font-semibold text-on-surface"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Itinerary -->
+    <section class="mb-12">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-bold text-on-surface">Itinerary</h2>
+        <button id="add-day-btn" class="bg-primary text-white px-4 py-2 rounded-lg text-sm font-semibold hover:shadow-md transition flex items-center gap-2">
+          <span class="material-symbols-outlined text-lg">add</span>
+          Add Day
+        </button>
+      </div>
+      <div id="itinerary-list" class="space-y-4">
+        <!-- Populated by script -->
+      </div>
+    </section>
+
+    <!-- Trip Actions -->
+    <div class="grid grid-cols-2 gap-4 mb-8">
+      <button id="edit-trip-btn" class="bg-white border border-primary text-primary font-semibold py-3 rounded-lg hover:bg-primary hover:text-white transition flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined">edit</span>
+        Edit Trip
+      </button>
+      <button id="delete-trip-btn" class="bg-error text-white font-semibold py-3 rounded-lg hover:shadow-lg transition flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined">delete</span>
+        Delete
+      </button>
+    </div>
+  </main>
+</div>
+
+<script>
+function initTripDetail() {
+  const trip = appState.currentTrip;
+  if (!trip) {
+    router.navigate('home');
+    return;
+  }
+
+  document.getElementById('trip-title').textContent = trip.title;
+  document.getElementById('trip-destination').textContent = trip.destination;
+  document.getElementById('trip-duration').textContent = `${trip.getDuration()} days`;
+  document.getElementById('trip-activities').textContent = trip.itineraries.reduce((sum, it) => sum + it.activities.length, 0);
+  document.getElementById('trip-budget').textContent = formatCurrency(trip.calculateBudget());
+  document.getElementById('trip-status').textContent = trip.status.charAt(0).toUpperCase() + trip.status.slice(1);
+  document.getElementById('trip-start-date-display').textContent = formatDate(trip.startDate);
+  document.getElementById('trip-end-date-display').textContent = formatDate(trip.endDate);
+
+  // Display itinerary
+  const itineraryList = document.getElementById('itinerary-list');
+  itineraryList.innerHTML = trip.itineraries.map((itinerary, index) => `
+    <div class="bg-white rounded-2xl overflow-hidden shadow-sm">
+      <div class="bg-gradient-to-r from-primary to-secondary p-4 text-white">
+        <h3 class="font-bold">${itinerary.getDayLabel()}</h3>
+        <p class="text-sm opacity-90">${formatDate(itinerary.date)}</p>
+      </div>
+      <div class="p-6">
+        ${itinerary.activities.length > 0 ? `
+          <div class="space-y-3">
+            ${itinerary.activities.map(activity => `
+              <div class="flex gap-4 pb-3 border-b border-surface-container last:border-0">
+                <div class="flex-shrink-0">
+                  <div class="w-12 h-12 rounded-full bg-primary-container flex items-center justify-center">
+                    <span class="material-symbols-outlined text-primary">${activity.getCategoryIcon()}</span>
+                  </div>
+                </div>
+                <div class="flex-1">
+                  <h4 class="font-semibold text-on-surface">${activity.title}</h4>
+                  <p class="text-sm text-on-surface-variant">${activity.location}</p>
+                  ${activity.startTime ? `<p class="text-xs text-on-surface-variant mt-1">⏰ ${activity.startTime} - ${activity.endTime}</p>` : ''}
+                  ${activity.cost > 0 ? `<p class="text-sm font-semibold text-secondary mt-1">${formatCurrency(activity.cost)}</p>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        ` : `
+          <p class="text-on-surface-variant text-center py-4">No activities yet</p>
+        `}
+        <button class="w-full mt-4 bg-primary-container text-on-primary-container py-2 rounded-lg text-sm font-semibold hover:bg-primary hover:text-white transition" onclick="router.navigate('activities'); appState.setCurrentTrip(tripController.getTripById('${trip.id}'))">
+          + Add Activity
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+document.getElementById('add-day-btn').addEventListener('click', () => {
+  const trip = appState.currentTrip;
+  const newDay = trip.itineraries.length + 1;
+  const newDate = new Date(trip.startDate);
+  newDate.setDate(newDate.getDate() + newDay - 1);
+  
+  const itinerary = tripController.addItineraryToTrip(trip.id, newDay, newDate);
+  if (itinerary) {
+    showNotification('Day added!', 'success');
+    initTripDetail();
+  }
+});
+
+document.getElementById('edit-trip-btn').addEventListener('click', () => {
+  router.navigate('trip-setup');
+});
+
+document.getElementById('delete-trip-btn').addEventListener('click', () => {
+  if (confirm('Are you sure you want to delete this trip? This action cannot be undone.')) {
+    tripController.deleteTrip(appState.currentTrip.id);
+    showNotification('Trip deleted', 'success');
+    router.navigate('home');
+  }
+});
+
+initTripDetail();
+</script>

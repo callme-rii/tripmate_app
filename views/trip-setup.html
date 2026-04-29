@@ -1,0 +1,144 @@
+<!-- Trip Setup View -->
+<div class="min-h-screen bg-surface pb-24">
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex items-center gap-4">
+      <button onclick="router.navigate('trip-detail')" class="p-2 hover:bg-surface-container rounded-full">
+        <span class="material-symbols-outlined">arrow_back</span>
+      </button>
+      <h1 class="text-2xl font-bold text-on-surface">Edit Trip</h1>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-2xl mx-auto px-4 py-6">
+    <div class="bg-white rounded-2xl p-8 shadow-sm">
+      <form id="edit-trip-form" class="space-y-6">
+        <div>
+          <label class="block text-sm font-medium text-on-surface mb-1">Trip Title</label>
+          <input 
+            type="text" 
+            id="edit-trip-title"
+            class="w-full px-4 py-2 border border-outline rounded-lg focus:outline-none focus:border-primary"
+            required
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-on-surface mb-1">Destination</label>
+          <input 
+            type="text" 
+            id="edit-trip-destination"
+            class="w-full px-4 py-2 border border-outline rounded-lg focus:outline-none focus:border-primary"
+            required
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-on-surface mb-1">Start Date</label>
+            <input 
+              type="date" 
+              id="edit-trip-start"
+              class="w-full px-4 py-2 border border-outline rounded-lg focus:outline-none focus:border-primary"
+              required
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-on-surface mb-1">End Date</label>
+            <input 
+              type="date" 
+              id="edit-trip-end"
+              class="w-full px-4 py-2 border border-outline rounded-lg focus:outline-none focus:border-primary"
+              required
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-on-surface mb-1">Budget (Optional)</label>
+          <input 
+            type="number" 
+            id="edit-trip-budget"
+            placeholder="0.00"
+            min="0"
+            step="0.01"
+            class="w-full px-4 py-2 border border-outline rounded-lg focus:outline-none focus:border-primary"
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-on-surface mb-1">Status</label>
+          <select id="edit-trip-status" class="w-full px-4 py-2 border border-outline rounded-lg focus:outline-none focus:border-primary">
+            <option value="planning">Planning</option>
+            <option value="ongoing">Ongoing</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-on-surface mb-1">Description</label>
+          <textarea 
+            id="edit-trip-description"
+            class="w-full px-4 py-2 border border-outline rounded-lg focus:outline-none focus:border-primary h-24 resize-none"
+          ></textarea>
+        </div>
+
+        <div class="flex gap-4">
+          <button 
+            type="submit"
+            class="flex-1 bg-primary text-white font-semibold py-3 rounded-lg hover:shadow-lg transition"
+          >
+            Save Changes
+          </button>
+          <button 
+            type="button"
+            onclick="router.navigate('trip-detail')"
+            class="flex-1 bg-surface-container text-on-surface font-semibold py-3 rounded-lg hover:bg-surface-container-high transition"
+          >
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>
+
+<script>
+function initTripSetup() {
+  const trip = appState.currentTrip;
+  if (!trip) {
+    router.navigate('home');
+    return;
+  }
+
+  document.getElementById('edit-trip-title').value = trip.title;
+  document.getElementById('edit-trip-destination').value = trip.destination;
+  document.getElementById('edit-trip-start').value = trip.startDate.toISOString().split('T')[0];
+  document.getElementById('edit-trip-end').value = trip.endDate.toISOString().split('T')[0];
+  document.getElementById('edit-trip-budget').value = trip.budget;
+  document.getElementById('edit-trip-status').value = trip.status;
+  document.getElementById('edit-trip-description').value = trip.description;
+}
+
+document.getElementById('edit-trip-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  
+  const trip = appState.currentTrip;
+  const updates = {
+    title: document.getElementById('edit-trip-title').value,
+    destination: document.getElementById('edit-trip-destination').value,
+    startDate: new Date(document.getElementById('edit-trip-start').value),
+    endDate: new Date(document.getElementById('edit-trip-end').value),
+    budget: parseFloat(document.getElementById('edit-trip-budget').value) || 0,
+    status: document.getElementById('edit-trip-status').value,
+    description: document.getElementById('edit-trip-description').value
+  };
+
+  tripController.updateTrip(trip.id, updates);
+  showNotification('Trip updated!', 'success');
+  setTimeout(() => router.navigate('trip-detail'), 500);
+});
+
+initTripSetup();
+</script>

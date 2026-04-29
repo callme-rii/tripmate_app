@@ -1,0 +1,18 @@
+{
+  "liveServer.settings.port": 5500,
+  "liveServer.settings.root": "/",
+  "liveServer.settings.mount": [],
+  "liveServer.settings.useWebExt": false,
+  "liveServer.settings.ignoreFiles": [
+    ".vscode/**",
+    ".git/**",
+    "node_modules/**"
+  ],
+  "liveServer.settings.wait": 100,
+  "liveServer.settings.fullReload": true,
+  "liveServer.settings.proxy": {
+    "enable": false,
+    "baseUri": "/",
+    "proxyUri": "http://127.0.0.1:3000"
+  }
+}

@@ -1,0 +1,85 @@
+<!-- Itinerary Timeline View -->
+<div class="min-h-screen bg-surface pb-24">
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex items-center gap-4">
+      <button onclick="router.navigate('trip-detail')" class="p-2 hover:bg-surface-container rounded-full">
+        <span class="material-symbols-outlined">arrow_back</span>
+      </button>
+      <h1 class="text-2xl font-bold text-on-surface">Timeline</h1>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-4xl mx-auto px-4 py-6">
+    <!-- Timeline View -->
+    <div id="timeline-container" class="space-y-8">
+      <!-- Populated by script -->
+    </div>
+  </main>
+</div>
+
+<script>
+function initItineraryTimeline() {
+  const trip = appState.currentTrip;
+  if (!trip) {
+    router.navigate('home');
+    return;
+  }
+
+  const container = document.getElementById('timeline-container');
+  
+  if (trip.itineraries.length === 0) {
+    container.innerHTML = `
+      <div class="text-center py-12">
+        <span class="material-symbols-outlined text-6xl text-surface-container opacity-50">calendar_today</span>
+        <p class="text-on-surface-variant mt-4">No itinerary yet</p>
+        <button onclick="router.navigate('trip-detail')" class="mt-4 bg-primary text-white px-6 py-2 rounded-lg font-semibold">
+          Create First Day
+        </button>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = trip.itineraries.map((itinerary, index) => `
+    <div class="relative">
+      <!-- Timeline marker -->
+      <div class="flex items-start gap-4">
+        <div class="flex flex-col items-center">
+          <div class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-bold">
+            ${itinerary.day}
+          </div>
+          ${index < trip.itineraries.length - 1 ? '<div class="w-1 h-32 bg-primary mt-2"></div>' : ''}
+        </div>
+        
+        <!-- Timeline content -->
+        <div class="flex-1 bg-white rounded-2xl p-6 shadow-sm">
+          <h3 class="text-lg font-bold text-on-surface mb-1">${itinerary.getDayLabel()}</h3>
+          <p class="text-sm text-on-surface-variant mb-4">${formatDate(itinerary.date)}</p>
+          
+          ${itinerary.notes ? `<p class="text-on-surface mb-4 italic">${itinerary.notes}</p>` : ''}
+          
+          <div class="space-y-3 border-t border-surface-container pt-4">
+            ${itinerary.activities.length > 0 ? itinerary.activities.map(activity => `
+              <div class="flex gap-3 items-start">
+                <div class="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center flex-shrink-0">
+                  <span class="material-symbols-outlined text-primary text-lg">${activity.getCategoryIcon()}</span>
+                </div>
+                <div class="flex-1">
+                  <p class="font-semibold text-on-surface">${activity.title}</p>
+                  ${activity.startTime ? `<p class="text-xs text-on-surface-variant">⏰ ${activity.startTime}</p>` : ''}
+                  <p class="text-xs text-on-surface-variant">📍 ${activity.location || 'Location TBA'}</p>
+                  ${activity.cost > 0 ? `<p class="text-sm font-semibold text-secondary">${formatCurrency(activity.cost)}</p>` : ''}
+                </div>
+              </div>
+            `).join('') : '<p class="text-on-surface-variant text-center py-4">No activities scheduled</p>'}
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+initItineraryTimeline();
+</script>

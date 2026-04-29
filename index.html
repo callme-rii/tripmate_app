@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>TripMate - AI Travel Planner</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="./css/styles.css">
+  
+  <!-- Seed Data (for testing) -->
+  <script src="./data/seedData.js"></script>
+  
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface-container": "#d6ebff",
+            "on-surface": "#04324c",
+            "on-background": "#04324c",
+            "primary-container": "#00bdfd",
+            "primary-fixed": "#00bdfd",
+            "surface-container-high": "#cbe6ff",
+            "on-error": "#ffefee",
+            "surface": "#f1f7ff",
+            "on-secondary-container": "#004c72",
+            "primary-fixed-dim": "#00afea",
+            "outline": "#577b98",
+            "on-primary-container": "#003549",
+            "primary": "#006386",
+            "inverse-on-surface": "#7da1c0",
+            "on-tertiary": "#f4f1ff",
+            "on-tertiary-fixed-variant": "#272993",
+            "error-dim": "#9f0519",
+            "tertiary-fixed": "#a6a9ff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#e7f2ff",
+            "tertiary-fixed-dim": "#969aff",
+            "inverse-surface": "#00101c",
+            "surface-tint": "#006386",
+            "on-tertiary-fixed": "#040062",
+            "inverse-primary": "#00bdfd",
+            "secondary-fixed-dim": "#89caff",
+            "primary-dim": "#005675",
+            "secondary-fixed": "#a9d7ff",
+            "error": "#b31b25",
+            "secondary-dim": "#00547f",
+            "error-container": "#fb5151",
+            "surface-dim": "#afd9ff",
+            "surface-variant": "#c0e1ff",
+            "on-primary-fixed-variant": "#003e56",
+            "on-error-container": "#570008",
+            "tertiary": "#4c4fb7",
+            "surface-container-highest": "#c0e1ff",
+            "surface-bright": "#f1f7ff",
+            "background": "#f1f7ff",
+            "on-primary-fixed": "#001a27",
+            "secondary-container": "#a9d7ff",
+            "outline-variant": "#8db1d1",
+            "on-secondary": "#eaf4ff",
+            "on-primary": "#e7f5ff",
+            "on-tertiary-container": "#1d1d8a",
+            "tertiary-container": "#a6a9ff",
+            "on-surface-variant": "#3b5f7c",
+            "secondary": "#006191",
+            "on-secondary-fixed": "#003856",
+            "tertiary-dim": "#3f42aa",
+            "on-secondary-fixed-variant": "#005580"
+          },
+          borderRadius: {
+            DEFAULT: "1rem",
+            lg: "2rem",
+            xl: "3rem",
+            full: "9999px"
+          },
+          fontFamily: {
+            headline: ["Plus Jakarta Sans"],
+            body: ["Plus Jakarta Sans"],
+            label: ["Plus Jakarta Sans"]
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    body { 
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: max(884px, 100dvh);
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.4);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface">
+  <!-- Main App Container -->
+  <div id="app-container"></div>
+
+  <!-- Scripts -->
+  <!-- Models -->
+  <script src="./js/models/User.js"></script>
+  <script src="./js/models/Trip.js"></script>
+  <script src="./js/models/Itinerary.js"></script>
+  <script src="./js/models/Activity.js"></script>
+  <script src="./js/models/SavedPlace.js"></script>
+  
+  <!-- Controllers -->
+  <script src="./js/controllers/AppState.js"></script>
+  <script src="./js/controllers/Router.js"></script>
+  <script src="./js/controllers/AuthController.js"></script>
+  <script src="./js/controllers/TripController.js"></script>
+  <script src="./js/controllers/ActivityController.js"></script>
+  <script src="./js/controllers/SavedPlaceController.js"></script>
+  
+  <!-- Utilities -->
+  <script src="./js/utils/helpers.js"></script>
+  <script src="./js/utils/dom.js"></script>
+  
+  <!-- Main App -->
+  <script src="./js/app.js"></script>
+</body>
+</html>

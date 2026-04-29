@@ -1,0 +1,275 @@
+<!-- Saved Places View -->
+<div class="min-h-screen bg-surface pb-24">
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex items-center gap-4">
+      <button onclick="router.navigate('home')" class="p-2 hover:bg-surface-container rounded-full">
+        <span class="material-symbols-outlined">arrow_back</span>
+      </button>
+      <h1 class="text-2xl font-bold text-on-surface">Saved Places</h1>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 py-6">
+    <!-- Filter Tabs -->
+    <div class="flex gap-2 mb-6 overflow-x-auto pb-2">
+      <button class="place-filter whitespace-nowrap px-4 py-2 rounded-full bg-primary text-white font-semibold" data-category="all">
+        All
+      </button>
+      <button class="place-filter whitespace-nowrap px-4 py-2 rounded-full bg-surface-container text-on-surface font-semibold hover:bg-primary hover:text-white transition" data-category="restaurant">
+        Restaurants
+      </button>
+      <button class="place-filter whitespace-nowrap px-4 py-2 rounded-full bg-surface-container text-on-surface font-semibold hover:bg-primary hover:text-white transition" data-category="hotel">
+        Hotels
+      </button>
+      <button class="place-filter whitespace-nowrap px-4 py-2 rounded-full bg-surface-container text-on-surface font-semibold hover:bg-primary hover:text-white transition" data-category="attraction">
+        Attractions
+      </button>
+    </div>
+
+    <!-- Saved Places Grid -->
+    <div id="places-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+      <!-- Populated by script -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-places" class="text-center py-12 hidden">
+      <span class="material-symbols-outlined text-6xl text-surface-container opacity-50">bookmark</span>
+      <p class="text-on-surface-variant mt-4">No saved places yet</p>
+      <button id="add-first-place" class="mt-4 bg-primary text-white px-6 py-2 rounded-lg font-semibold">
+        Save Your First Place
+      </button>
+    </div>
+
+    <!-- Create Place Button -->
+    <div class="fixed bottom-6 right-6">
+      <button id="create-place-btn" class="bg-gradient-to-r from-primary to-secondary text-white rounded-full p-4 shadow-lg hover:shadow-xl transition">
+        <span class="material-symbols-outlined text-3xl">add</span>
+      </button>
+    </div>
+  </main>
+</div>
+
+<!-- Create Place Modal -->
+<div id="place-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-end">
+  <div class="bg-white w-full rounded-t-3xl p-6 max-h-[90vh] overflow-y-auto animate-slide-up">
+    <div class="flex justify-between items-center mb-6 sticky top-0 bg-white z-10">
+      <h2 class="text-2xl font-bold text-on-surface">Save Place</h2>
+      <button id="close-place-modal" class="p-2 hover:bg-surface-container rounded-full">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <form id="place-form" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-on-surface mb-1">Place Name</label>
+        <input 
+          type="text" 
+          id="place-name"
+          placeholder="e.g., La Tour Eiffel"
+          class="w-full px-4 py-2 border border-outline rounded-lg focus:outline-none focus:border-primary"
+          required
+        />
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-on-surface mb-1">Category</label>
+        <select id="place-category" class="w-full px-4 py-2 border border-outline rounded-lg focus:outline-none focus:border-primary">
+          <option value="restaurant">Restaurant</option>
+          <option value="hotel">Hotel</option>
+          <option value="attraction">Attraction</option>
+          <option value="beach">Beach</option>
+          <option value="museum">Museum</option>
+          <option value="park">Park</option>
+          <option value="shopping">Shopping</option>
+          <option value="entertainment">Entertainment</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-on-surface mb-1">Location</label>
+        <input 
+          type="text" 
+          id="place-location"
+          placeholder="e.g., Paris, France"
+          class="w-full px-4 py-2 border border-outline rounded-lg focus:outline-none focus:border-primary"
+          required
+        />
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-on-surface mb-1">Latitude</label>
+          <input 
+            type="number" 
+            id="place-latitude"
+            placeholder="48.8584"
+            step="0.0001"
+            class="w-full px-4 py-2 border border-outline rounded-lg focus:outline-none focus:border-primary"
+          />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-on-surface mb-1">Longitude</label>
+          <input 
+            type="number" 
+            id="place-longitude"
+            placeholder="2.2945"
+            step="0.0001"
+            class="w-full px-4 py-2 border border-outline rounded-lg focus:outline-none focus:border-primary"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-on-surface mb-1">Rating</label>
+        <div class="flex gap-2">
+          <input 
+            type="number" 
+            id="place-rating"
+            placeholder="4.5"
+            min="0"
+            max="5"
+            step="0.1"
+            class="flex-1 px-4 py-2 border border-outline rounded-lg focus:outline-none focus:border-primary"
+          />
+          <span class="flex items-center text-yellow-500">★</span>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-on-surface mb-1">Description</label>
+        <textarea 
+          id="place-description"
+          placeholder="Add details about this place..."
+          class="w-full px-4 py-2 border border-outline rounded-lg focus:outline-none focus:border-primary h-20 resize-none"
+        ></textarea>
+      </div>
+
+      <button 
+        type="submit"
+        class="w-full bg-gradient-to-r from-primary to-secondary text-white font-semibold py-3 rounded-lg hover:shadow-lg transition"
+      >
+        Save Place
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+let currentPlaceFilter = 'all';
+
+function initSavedPlaces() {
+  renderPlaces();
+}
+
+function renderPlaces() {
+  const user = appState.getCurrentUser();
+  const places = savedPlaceController.getSavedPlacesForCurrentUser();
+  
+  const filtered = currentPlaceFilter === 'all' 
+    ? places 
+    : places.filter(p => p.category === currentPlaceFilter);
+
+  const grid = document.getElementById('places-grid');
+  const empty = document.getElementById('empty-places');
+  
+  if (filtered.length === 0) {
+    grid.classList.add('hidden');
+    empty.classList.remove('hidden');
+  } else {
+    grid.classList.remove('hidden');
+    empty.classList.add('hidden');
+    
+    grid.innerHTML = filtered.map(place => `
+      <div class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition">
+        <div class="h-40 bg-gradient-to-br from-primary-fixed to-secondary-fixed opacity-60"></div>
+        <div class="p-6">
+          <div class="flex justify-between items-start mb-2">
+            <h3 class="text-lg font-bold text-on-surface flex-1">${place.name}</h3>
+            <button onclick="removeSavedPlace('${place.id}')" class="text-error p-2 hover:bg-error-container rounded-full transition">
+              <span class="material-symbols-outlined">delete</span>
+            </button>
+          </div>
+          
+          <p class="text-sm text-on-surface-variant mb-1">📍 ${place.location}</p>
+          
+          ${place.rating > 0 ? `
+            <div class="flex items-center gap-1 mb-3">
+              <span class="text-yellow-500">★</span>
+              <span class="text-sm font-semibold">${place.rating}/5</span>
+            </div>
+          ` : ''}
+          
+          <span class="inline-block bg-primary-container text-on-primary-container px-3 py-1 rounded-full text-xs font-semibold">
+            ${place.category}
+          </span>
+          
+          ${place.description ? `<p class="text-sm text-on-surface mt-3">${place.description}</p>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+function removeSavedPlace(placeId) {
+  if (confirm('Remove this saved place?')) {
+    savedPlaceController.removeSavedPlace(placeId);
+    showNotification('Place removed', 'success');
+    renderPlaces();
+  }
+}
+
+// Filter tabs
+document.querySelectorAll('.place-filter').forEach(tab => {
+  tab.addEventListener('click', (e) => {
+    document.querySelectorAll('.place-filter').forEach(t => t.classList.remove('bg-primary', 'text-white'));
+    e.target.classList.add('bg-primary', 'text-white');
+    currentPlaceFilter = e.target.dataset.category;
+    renderPlaces();
+  });
+});
+
+// Modal management
+const modal = document.getElementById('place-modal');
+document.getElementById('create-place-btn').addEventListener('click', () => {
+  modal.classList.remove('hidden');
+});
+
+document.getElementById('close-place-modal').addEventListener('click', () => {
+  modal.classList.add('hidden');
+});
+
+modal.addEventListener('click', (e) => {
+  if (e.target === modal) modal.classList.add('hidden');
+});
+
+// Create place form
+document.getElementById('place-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  
+  const name = document.getElementById('place-name').value;
+  const category = document.getElementById('place-category').value;
+  const location = document.getElementById('place-location').value;
+  const latitude = parseFloat(document.getElementById('place-latitude').value) || 0;
+  const longitude = parseFloat(document.getElementById('place-longitude').value) || 0;
+  const rating = parseFloat(document.getElementById('place-rating').value) || 0;
+  const description = document.getElementById('place-description').value;
+
+  const place = savedPlaceController.addSavedPlace(name, category, location, latitude, longitude, rating);
+  
+  if (place) {
+    place.description = description;
+    showNotification('Place saved!', 'success');
+    document.getElementById('place-form').reset();
+    modal.classList.add('hidden');
+    renderPlaces();
+  }
+});
+
+document.getElementById('add-first-place').addEventListener('click', () => {
+  document.getElementById('create-place-btn').click();
+});
+
+initSavedPlaces();
+</script>
